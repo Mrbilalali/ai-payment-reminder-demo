@@ -1,0 +1,895 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>AI Payment Reminder Demo</title>
+    <meta property="og:title" content="AI Payment Reminder Demo - Interactive Demo" />
+    <meta property="og:description" content="Interactive demo: an overdue invoice gets one polite AI text — and the $420 payment is recovered in under a minute." />
+    <meta property="og:url" content="https://ai-payment-reminder-demo-mr-bilal-alis-projects.vercel.app" />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://ai-payment-reminder-demo-mr-bilal-alis-projects.vercel.app/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="627" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="AI Payment Reminder Demo - Interactive Demo" />
+    <meta name="twitter:description" content="Interactive demo: an overdue invoice gets one polite AI text — and the $420 payment is recovered in under a minute." />
+    <meta name="twitter:image" content="https://ai-payment-reminder-demo-mr-bilal-alis-projects.vercel.app/og-image.png" />
+    <style>
+      :root {
+        --bg: #fcfcff;
+        --surface: #ffffff;
+        --panel: #eef0fe;
+        --panel-soft: #f4f5ff;
+        --ink: #10101e;
+        --body: #4c4c60;
+        --muted: #75758c;
+        --line: #dddff2;
+        --blue: #2b2bd0;
+        --blue-dark: #2323b8;
+        --blue-hi: #3233ef;
+        --orange: #f76707;
+        --orange-dark: #d9480f;
+        --orange-soft: #fff1e8;
+        --radius: 14px;
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--body);
+        font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.55;
+      }
+      button { font: inherit; cursor: pointer; }
+      a { color: var(--blue); }
+
+      .wrap {
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 28px 18px 40px;
+      }
+
+      /* ---------- Header ---------- */
+      header { text-align: left; margin-bottom: 22px; }
+      .sim-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: var(--panel);
+        color: var(--blue-dark);
+        border: 1px solid var(--line);
+        font-size: 12.5px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        padding: 6px 12px;
+        border-radius: 999px;
+        margin-bottom: 14px;
+      }
+      .sim-pill .dot {
+        width: 8px; height: 8px; border-radius: 50%;
+        background: var(--blue);
+        flex: none;
+      }
+      h1 {
+        color: var(--ink);
+        font-size: clamp(28px, 6.4vw, 38px);
+        line-height: 1.12;
+        letter-spacing: -0.02em;
+        margin: 0 0 10px;
+        font-weight: 800;
+      }
+      .subtitle {
+        font-size: clamp(16px, 4vw, 18px);
+        margin: 0;
+        max-width: 34em;
+      }
+
+      /* ---------- Cards ---------- */
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: 0 10px 30px rgba(16, 16, 30, 0.05);
+      }
+
+      /* ---------- Invoice ---------- */
+      .invoice { padding: 22px 22px 20px; }
+      .invoice-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--line);
+      }
+      .biz-name {
+        color: var(--ink);
+        font-weight: 800;
+        font-size: 19px;
+        letter-spacing: -0.01em;
+        margin: 0;
+      }
+      .biz-sub { font-size: 13.5px; color: var(--muted); margin: 2px 0 0; }
+      .overdue-badge {
+        flex: none;
+        background: var(--orange-soft);
+        color: var(--orange-dark);
+        border: 1px solid #ffd8bf;
+        font-size: 12.5px;
+        font-weight: 700;
+        padding: 5px 11px;
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+      .amount-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 18px 0 6px;
+      }
+      .amount-label { font-size: 13.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+      .amount {
+        color: var(--ink);
+        font-size: 40px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1;
+      }
+      .invoice-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px 18px;
+        margin-top: 12px;
+      }
+      .field .k { font-size: 12.5px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+      .field .v { color: var(--ink); font-weight: 600; font-size: 15.5px; margin-top: 1px; }
+      .invoice-note {
+        margin: 16px 0 0;
+        font-size: 14px;
+        background: var(--panel-soft);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 11px 13px;
+      }
+
+      .start-btn {
+        display: block;
+        width: 100%;
+        margin-top: 18px;
+        background: var(--blue);
+        color: #fff;
+        border: none;
+        border-radius: 12px;
+        padding: 16px 20px;
+        font-size: 17px;
+        font-weight: 700;
+        min-height: 56px;
+        transition: background 0.15s ease;
+      }
+      .start-btn:hover, .start-btn:focus-visible { background: var(--blue-dark); }
+      .start-btn:focus-visible { outline: 3px solid var(--blue-hi); outline-offset: 2px; }
+      .start-hint { text-align: center; font-size: 13.5px; color: var(--muted); margin: 10px 0 0; }
+
+      /* ---------- Timer bar ---------- */
+      .timer-bar {
+        display: none;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        background: var(--ink);
+        color: #fff;
+        border-radius: 12px;
+        padding: 12px 16px;
+        margin-bottom: 16px;
+      }
+      .timer-bar.on { display: flex; }
+      .timer-bar .t-label { font-size: 13px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: #b9b9d6; }
+      .timer-bar .t-value { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+      .timer-bar .t-value small { font-size: 13px; font-weight: 600; color: #b9b9d6; }
+      .timer-bar .t-note { font-size: 12.5px; color: #b9b9d6; text-align: right; max-width: 46%; }
+
+      /* ---------- Phone / SMS thread ---------- */
+      .phone {
+        display: none;
+        overflow: hidden;
+        padding: 0;
+      }
+      .phone.on { display: block; }
+      .phone-head {
+        background: var(--panel);
+        border-bottom: 1px solid var(--line);
+        padding: 14px 18px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .avatar {
+        width: 42px; height: 42px;
+        border-radius: 50%;
+        background: var(--blue);
+        color: #fff;
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 800; font-size: 15px;
+        flex: none;
+      }
+      .phone-head .who { min-width: 0; }
+      .phone-head .name { color: var(--ink); font-weight: 700; font-size: 15.5px; margin: 0; }
+      .phone-head .num { font-size: 13px; color: var(--muted); margin: 0; }
+      .phone-head .ai-tag {
+        margin-left: auto;
+        flex: none;
+        font-size: 11.5px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--blue-dark);
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 4px 10px;
+      }
+      .thread {
+        padding: 18px 16px 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-height: 120px;
+      }
+      .day-stamp {
+        text-align: center;
+        font-size: 12px;
+        color: var(--muted);
+        margin: 0 0 10px;
+      }
+      .msg {
+        max-width: 84%;
+        padding: 11px 14px;
+        font-size: 15px;
+        line-height: 1.45;
+        border-radius: 18px;
+        margin-bottom: 2px;
+        overflow-wrap: break-word;
+      }
+      .msg .time {
+        display: block;
+        font-size: 11px;
+        margin-top: 5px;
+        opacity: 0.75;
+        font-weight: 600;
+      }
+      .msg.ai {
+        align-self: flex-start;
+        background: var(--panel);
+        color: var(--ink);
+        border-bottom-left-radius: 5px;
+      }
+      .msg.ai .time { color: var(--muted); }
+      .msg.me {
+        align-self: flex-end;
+        background: var(--blue);
+        color: #fff;
+        border-bottom-right-radius: 5px;
+      }
+      .msg.me .time { color: #cfd0ff; text-align: right; }
+
+      /* typing indicator */
+      .typing {
+        align-self: flex-start;
+        background: var(--panel);
+        border-radius: 18px;
+        border-bottom-left-radius: 5px;
+        padding: 14px 16px;
+        display: none;
+        gap: 5px;
+        margin-bottom: 2px;
+      }
+      .typing.on { display: inline-flex; }
+      .typing span {
+        width: 8px; height: 8px; border-radius: 50%;
+        background: var(--blue);
+        opacity: 0.35;
+        animation: blink 1.1s infinite;
+      }
+      .typing span:nth-child(2) { animation-delay: 0.18s; }
+      .typing span:nth-child(3) { animation-delay: 0.36s; }
+      @keyframes blink {
+        0%, 80%, 100% { opacity: 0.3; transform: translateY(0); }
+        40% { opacity: 1; transform: translateY(-2px); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .typing span { animation: none; opacity: 0.7; }
+      }
+
+      /* payment link preview bubble */
+      .pay-card {
+        align-self: flex-start;
+        max-width: 88%;
+        background: #fff;
+        border: 1.5px solid var(--blue);
+        border-radius: 16px;
+        border-bottom-left-radius: 5px;
+        overflow: hidden;
+        margin-bottom: 2px;
+      }
+      .pay-card .pc-body { padding: 14px 16px 12px; }
+      .pay-card .pc-title { color: var(--ink); font-weight: 800; font-size: 15.5px; margin: 0 0 2px; }
+      .pay-card .pc-link { font-size: 13px; color: var(--blue); margin: 0 0 4px; overflow-wrap: anywhere; }
+      .pay-card .pc-desc { font-size: 13.5px; margin: 0; }
+      .pay-btn {
+        display: block;
+        width: 100%;
+        border: none;
+        background: var(--orange);
+        color: #fff;
+        font-weight: 800;
+        font-size: 16.5px;
+        padding: 15px 16px;
+        min-height: 54px;
+        transition: background 0.15s ease;
+      }
+      .pay-btn:hover:not(:disabled), .pay-btn:focus-visible:not(:disabled) { background: var(--orange-dark); }
+      .pay-btn:disabled { background: var(--blue); cursor: wait; }
+      .pay-btn .spinner {
+        display: inline-block;
+        width: 15px; height: 15px;
+        border: 2.5px solid rgba(255,255,255,0.4);
+        border-top-color: #fff;
+        border-radius: 50%;
+        vertical-align: -2px;
+        margin-right: 8px;
+        animation: spin 0.7s linear infinite;
+      }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) {
+        .pay-btn .spinner { animation-duration: 2s; }
+      }
+
+      /* confirmed message */
+      .confirmed {
+        align-self: flex-start;
+        max-width: 88%;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        border-bottom-left-radius: 5px;
+        padding: 14px 16px;
+        display: flex;
+        gap: 12px;
+        margin-bottom: 2px;
+      }
+      .confirmed .check {
+        flex: none;
+        width: 34px; height: 34px;
+        border-radius: 50%;
+        background: var(--blue);
+        display: flex; align-items: center; justify-content: center;
+      }
+      .confirmed .check svg { width: 18px; height: 18px; }
+      .confirmed .c-title { color: var(--ink); font-weight: 800; font-size: 15.5px; margin: 0; }
+      .confirmed .c-sub { font-size: 13.5px; margin: 2px 0 0; }
+      .confirmed .c-sim { font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--blue-dark); margin: 6px 0 0; }
+
+      /* breakdown inside a bubble */
+      .breakdown { margin: 8px 0 2px; border-top: 1px solid var(--line); padding-top: 8px; }
+      .breakdown .row { display: flex; justify-content: space-between; gap: 16px; font-size: 14.5px; padding: 2px 0; }
+      .breakdown .row.total { font-weight: 800; color: var(--ink); border-top: 1px solid var(--line); margin-top: 5px; padding-top: 7px; }
+
+      /* ---------- Choice area ---------- */
+      .choices {
+        display: none;
+        padding: 12px 16px 18px;
+        border-top: 1px solid var(--line);
+        background: var(--panel-soft);
+      }
+      .choices.on { display: block; }
+      .choices .c-label {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin: 0 0 10px;
+      }
+      .chip-row { display: flex; flex-direction: column; gap: 9px; }
+      .chip {
+        text-align: left;
+        background: #fff;
+        border: 1.5px solid var(--blue);
+        color: var(--blue-dark);
+        font-weight: 700;
+        font-size: 15.5px;
+        border-radius: 12px;
+        padding: 13px 16px;
+        min-height: 52px;
+        transition: background 0.15s ease, color 0.15s ease;
+      }
+      .chip:hover, .chip:focus-visible { background: var(--blue); color: #fff; }
+      .chip:focus-visible { outline: 3px solid var(--blue-hi); outline-offset: 2px; }
+      .chip small { display: block; font-weight: 500; font-size: 13px; opacity: 0.85; margin-top: 1px; }
+
+      /* ---------- Outcome ---------- */
+      .outcome {
+        display: none;
+        margin-top: 18px;
+        padding: 24px 22px 22px;
+        border: 2px solid var(--blue);
+      }
+      .outcome.on { display: block; }
+      .outcome .o-kicker {
+        font-size: 12.5px; font-weight: 800; letter-spacing: 0.07em;
+        text-transform: uppercase; color: var(--blue);
+        margin: 0 0 6px;
+      }
+      .outcome h2 {
+        color: var(--ink);
+        font-size: clamp(23px, 5.6vw, 28px);
+        line-height: 1.2;
+        letter-spacing: -0.01em;
+        margin: 0 0 8px;
+      }
+      .outcome .o-time { font-size: 15px; margin: 0 0 16px; }
+      .outcome .o-time strong { color: var(--ink); }
+      .outcome h3 {
+        color: var(--ink);
+        font-size: 15px;
+        margin: 0 0 8px;
+      }
+      .outcome ul {
+        margin: 0 0 16px;
+        padding: 0;
+        list-style: none;
+      }
+      .outcome ul li {
+        position: relative;
+        padding-left: 24px;
+        margin-bottom: 6px;
+        font-size: 15px;
+      }
+      .outcome ul li::before {
+        content: "";
+        position: absolute;
+        left: 2px; top: 8px;
+        width: 9px; height: 9px;
+        border-radius: 50%;
+        background: var(--blue);
+      }
+      .sim-confirm {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 12px 14px;
+        font-size: 13.5px;
+        margin: 0 0 18px;
+      }
+      .sim-confirm strong { color: var(--ink); }
+      .book-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        background: var(--orange);
+        color: #fff;
+        text-decoration: none;
+        font-weight: 800;
+        font-size: 17px;
+        border-radius: 12px;
+        padding: 16px 20px;
+        min-height: 58px;
+        text-align: center;
+        transition: background 0.15s ease;
+      }
+      .book-btn:hover, .book-btn:focus-visible { background: var(--orange-dark); }
+      .book-btn:focus-visible { outline: 3px solid var(--blue-hi); outline-offset: 2px; }
+      .restart-btn {
+        display: block;
+        width: 100%;
+        margin-top: 10px;
+        background: #fff;
+        border: 1.5px solid var(--line);
+        color: var(--ink);
+        font-weight: 700;
+        font-size: 15.5px;
+        border-radius: 12px;
+        padding: 13px 16px;
+        min-height: 52px;
+        transition: border-color 0.15s ease, background 0.15s ease;
+      }
+      .restart-btn:hover, .restart-btn:focus-visible { border-color: var(--blue); background: var(--panel-soft); }
+
+      /* ---------- Footer ---------- */
+      footer {
+        margin-top: 30px;
+        padding-top: 18px;
+        border-top: 1px solid var(--line);
+        font-size: 14px;
+      }
+      footer .built { color: var(--ink); font-weight: 700; margin: 0 0 6px; }
+      footer p { margin: 0 0 6px; }
+      footer a { font-weight: 600; }
+      .fineprint { font-size: 13px; color: var(--muted); }
+
+      .hidden { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <span class="sim-pill"><span class="dot"></span> Scripted simulation</span>
+        <h1>AI Payment Reminder Demo</h1>
+        <p class="subtitle">An overdue invoice. One polite AI text. Payment recovered in under a minute.</p>
+      </header>
+
+      <!-- Timer -->
+      <div class="timer-bar" id="timerBar" role="status" aria-label="Elapsed time">
+        <div>
+          <div class="t-label">Elapsed</div>
+          <div class="t-value"><span id="timerValue">0</span><small> sec</small></div>
+        </div>
+        <div class="t-note">Live timer — runs in real time from the moment you start.</div>
+      </div>
+
+      <!-- Intro / invoice -->
+      <section class="card invoice" id="introCard" aria-label="Overdue invoice">
+        <div class="invoice-top">
+          <div>
+            <p class="biz-name">Evergreen Landscaping Co.</p>
+            <p class="biz-sub">Fictional business — lawn care &amp; garden services</p>
+          </div>
+          <span class="overdue-badge">14 days overdue</span>
+        </div>
+        <div class="amount-row">
+          <span class="amount-label">Amount due</span>
+          <span class="amount">$420.00</span>
+        </div>
+        <div class="invoice-grid">
+          <div class="field"><div class="k">Invoice</div><div class="v">#1042</div></div>
+          <div class="field"><div class="k">Due date</div><div class="v">Nov 23, 2026</div></div>
+          <div class="field"><div class="k">Customer</div><div class="v">Jordan Lee</div></div>
+          <div class="field"><div class="k">Customer phone</div><div class="v">(555) 014-8823</div></div>
+        </div>
+        <p class="invoice-note">In this demo you play Jordan Lee. Watch the AI assistant send a polite payment reminder by text, then choose how Jordan replies — every path ends with the invoice resolved.</p>
+        <button class="start-btn" id="startBtn" type="button">Start the demo</button>
+        <p class="start-hint">Scripted simulation — no real text is sent and no real payment is taken.</p>
+      </section>
+
+      <!-- SMS thread -->
+      <section class="card phone" id="phoneCard" aria-label="Simulated text message conversation">
+        <div class="phone-head">
+          <div class="avatar" aria-hidden="true">EG</div>
+          <div class="who">
+            <p class="name">Evergreen Landscaping Co.</p>
+            <p class="num">Texting Jordan Lee · (555) 014-8823</p>
+          </div>
+          <span class="ai-tag">AI Assistant</span>
+        </div>
+        <div class="thread" id="thread" aria-live="polite">
+          <p class="day-stamp">Today · Simulated conversation</p>
+          <div class="typing" id="typing" aria-hidden="true"><span></span><span></span><span></span></div>
+        </div>
+        <div class="choices" id="choices">
+          <p class="c-label" id="choicesLabel">You are Jordan Lee — tap a reply</p>
+          <div class="chip-row" id="chipRow"></div>
+        </div>
+      </section>
+
+      <!-- Outcome -->
+      <section class="card outcome" id="outcomeCard" aria-label="Demo outcome">
+        <p class="o-kicker">Demo complete</p>
+        <h2 id="outcomeTitle">Payment recovered — $420.00</h2>
+        <p class="o-time" id="outcomeTime"></p>
+        <h3>What the AI did</h3>
+        <ul id="outcomeList"></ul>
+        <p class="sim-confirm" id="simConfirm"></p>
+        <a class="book-btn" href="https://cal.com/mrbilalali/discovery-call" target="_blank" rel="noopener">Book a discovery call with Bilal Ali</a>
+        <button class="restart-btn" id="restartBtn" type="button">Start over</button>
+      </section>
+
+      <footer>
+        <p class="built">Built by Bilal Ali — AI Automation Expert</p>
+        <p>AI voice agents that answer every lead in 60 seconds. <a href="https://cal.com/mrbilalali/discovery-call" target="_blank" rel="noopener">Book a discovery call</a></p>
+        <p class="fineprint">This is a scripted simulation with a fictional business, customer, invoice and phone number. No real SMS is sent, no data is collected, and no real payment is processed.</p>
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        var startBtn = document.getElementById('startBtn');
+        var restartBtn = document.getElementById('restartBtn');
+        var introCard = document.getElementById('introCard');
+        var phoneCard = document.getElementById('phoneCard');
+        var timerBar = document.getElementById('timerBar');
+        var timerValue = document.getElementById('timerValue');
+        var thread = document.getElementById('thread');
+        var typing = document.getElementById('typing');
+        var choices = document.getElementById('choices');
+        var choicesLabel = document.getElementById('choicesLabel');
+        var chipRow = document.getElementById('chipRow');
+        var outcomeCard = document.getElementById('outcomeCard');
+        var outcomeTitle = document.getElementById('outcomeTitle');
+        var outcomeTime = document.getElementById('outcomeTime');
+        var outcomeList = document.getElementById('outcomeList');
+        var simConfirm = document.getElementById('simConfirm');
+
+        var startStamp = null;
+        var timerId = null;
+        var pendingTimeouts = [];
+
+        function nowTime() {
+          var d = new Date();
+          var h = d.getHours();
+          var m = d.getMinutes();
+          var suffix = h >= 12 ? 'PM' : 'AM';
+          h = h % 12; if (h === 0) h = 12;
+          return h + ':' + (m < 10 ? '0' + m : m) + ' ' + suffix;
+        }
+
+        function elapsedSeconds() {
+          if (startStamp === null) return 0;
+          return Math.max(0, Math.round((performance.now() - startStamp) / 1000));
+        }
+
+        function startTimer() {
+          startStamp = performance.now();
+          timerValue.textContent = '0';
+          timerId = setInterval(function () {
+            timerValue.textContent = String(elapsedSeconds());
+          }, 200);
+        }
+
+        function stopTimer() {
+          if (timerId !== null) { clearInterval(timerId); timerId = null; }
+        }
+
+        function later(fn, ms) {
+          var id = setTimeout(fn, ms);
+          pendingTimeouts.push(id);
+          return id;
+        }
+
+        function scrollToEl(el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function showTyping() {
+          typing.classList.add('on');
+          thread.appendChild(typing);
+          scrollToEl(typing);
+        }
+        function hideTyping() { typing.classList.remove('on'); }
+
+        function addAiMessage(html) {
+          hideTyping();
+          var div = document.createElement('div');
+          div.className = 'msg ai';
+          div.innerHTML = html + '<span class="time">' + nowTime() + '</span>';
+          thread.insertBefore(div, typing);
+          scrollToEl(div);
+          return div;
+        }
+
+        function addMyMessage(text) {
+          hideChoices();
+          var div = document.createElement('div');
+          div.className = 'msg me';
+          div.textContent = text;
+          var t = document.createElement('span');
+          t.className = 'time';
+          t.textContent = nowTime();
+          div.appendChild(t);
+          thread.insertBefore(div, typing);
+          scrollToEl(div);
+        }
+
+        function showChoices(label, options) {
+          choicesLabel.textContent = label;
+          chipRow.innerHTML = '';
+          options.forEach(function (opt) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'chip';
+            b.innerHTML = opt.label + (opt.sub ? '<small>' + opt.sub + '</small>' : '');
+            b.addEventListener('click', function () { opt.onPick(); });
+            chipRow.appendChild(b);
+          });
+          choices.classList.add('on');
+          scrollToEl(choices);
+        }
+        function hideChoices() { choices.classList.remove('on'); }
+
+        /* ---------- Payment step (shared by Pay now + Question branches) ---------- */
+        function sendPaymentLink() {
+          showTyping();
+          later(function () {
+            hideTyping();
+            var card = document.createElement('div');
+            card.className = 'pay-card';
+            card.innerHTML =
+              '<div class="pc-body">' +
+                '<p class="pc-title">Pay Invoice #1042 — Evergreen Landscaping Co.</p>' +
+                '<p class="pc-link">evergreenlandscaping.example/pay/1042</p>' +
+                '<p class="pc-desc">Secure payment link for $420.00. Tap below to pay in this simulation.</p>' +
+              '</div>';
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'pay-btn';
+            btn.textContent = 'Pay $420.00';
+            btn.addEventListener('click', function () { processPayment(btn); });
+            card.appendChild(btn);
+            thread.insertBefore(card, typing);
+            scrollToEl(card);
+          }, 1100);
+        }
+
+        function processPayment(btn) {
+          btn.disabled = true;
+          btn.innerHTML = '<span class="spinner" aria-hidden="true"></span>Processing…';
+          later(function () {
+            btn.textContent = 'Paid — $420.00';
+            later(function () {
+              showTyping();
+              later(function () {
+                hideTyping();
+                var c = document.createElement('div');
+                c.className = 'confirmed';
+                c.innerHTML =
+                  '<div class="check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5 5L20 6.5" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' +
+                  '<div><p class="c-title">Payment received — thank you, Jordan!</p>' +
+                  '<p class="c-sub">$420.00 paid on Invoice #1042. A receipt has been texted to (555) 014-8823.</p>' +
+                  '<p class="c-sim">Simulated payment — nothing was charged</p></div>';
+                thread.insertBefore(c, typing);
+                scrollToEl(c);
+                later(function () { showOutcome('paid'); }, 700);
+              }, 900);
+            }, 500);
+          }, 1400);
+        }
+
+        /* ---------- Branches ---------- */
+        function branchPayNow() {
+          addMyMessage('Pay now');
+          later(sendPaymentLink, 500);
+        }
+
+        function branchMoreTime() {
+          addMyMessage('I need more time');
+          showTyping();
+          later(function () {
+            addAiMessage('No problem at all, Jordan — life happens. Here are a few options for Invoice #1042. Pick whichever works best and I will set it up right away:');
+            showChoices('You are Jordan Lee — pick a new plan', [
+              { label: 'Pay in full on Fri, Dec 11', sub: 'Same $420.00, just a later date', onPick: function () { pickExtension('Friday, December 11', 'Pay in full on Fri, Dec 11'); } },
+              { label: 'Pay in full on Mon, Dec 14', sub: 'Same $420.00, the following Monday', onPick: function () { pickExtension('Monday, December 14', 'Pay in full on Mon, Dec 14'); } },
+              { label: 'Split into 2 payments of $210', sub: '$210 on Fri, Dec 11 and $210 on Fri, Dec 25', onPick: pickSplit }
+            ]);
+          }, 1200);
+        }
+
+        function pickExtension(dateLabel, chipText) {
+          addMyMessage(chipText);
+          showTyping();
+          later(function () {
+            addAiMessage('Done — Invoice #1042 is now due in full on <strong>' + dateLabel + '</strong>. I will send a friendly reminder the day before. Thanks for letting us know, Jordan.');
+            later(function () { showOutcome('extended', dateLabel); }, 800);
+          }, 1100);
+        }
+
+        function pickSplit() {
+          addMyMessage('Split into 2 payments of $210');
+          showTyping();
+          later(function () {
+            addAiMessage('All set, Jordan. Invoice #1042 is now a simple plan: <strong>$210 on Friday, December 11</strong> and <strong>$210 on Friday, December 25</strong>. I will text a payment link before each one — no late fee added.');
+            later(function () { showOutcome('split'); }, 800);
+          }, 1100);
+        }
+
+        function branchQuestion() {
+          addMyMessage('Question about the bill');
+          showTyping();
+          later(function () {
+            addAiMessage(
+              'Of course — happy to break it down. Invoice #1042 covers the fall clean-up and hedge trimming on Nov 18:' +
+              '<span class="breakdown">' +
+                '<span class="row"><span>Labor (6 hrs, two-person crew)</span><span>$300.00</span></span>' +
+                '<span class="row"><span>Materials (mulch, disposal, supplies)</span><span>$120.00</span></span>' +
+                '<span class="row total"><span>Total</span><span>$420.00</span></span>' +
+              '</span>'
+            );
+            showChoices('You are Jordan Lee — does that clear it up?', [
+              { label: 'That makes sense — pay now', sub: 'Go ahead and send the payment link', onPick: function () {
+                  addMyMessage('That makes sense — pay now');
+                  later(sendPaymentLink, 500);
+                } }
+            ]);
+          }, 1200);
+        }
+
+        /* ---------- Outcome ---------- */
+        function showOutcome(kind, dateLabel) {
+          stopTimer();
+          var secs = elapsedSeconds();
+          var items;
+          if (kind === 'paid') {
+            outcomeTitle.textContent = 'Payment recovered — $420.00';
+            items = [
+              'Sent a polite, personalised SMS reminder for Invoice #1042 — no phone call, no chasing.',
+              'Handled the customer\u2019s reply in the same thread and sent a secure payment link.',
+              'Confirmed the $420.00 payment and closed the invoice automatically.'
+            ];
+            simConfirm.innerHTML = '<strong>Simulated payment confirmation:</strong> Invoice #1042 marked PAID, $420.00, confirmation SIM-1042-PAID. This is a scripted demo — no real payment was processed.';
+          } else if (kind === 'extended') {
+            outcomeTitle.textContent = 'Payment plan agreed — $420.00 scheduled';
+            items = [
+              'Sent a polite, personalised SMS reminder for Invoice #1042 — no phone call, no chasing.',
+              'Stayed friendly when the customer asked for more time and offered clear options.',
+              'Rescheduled the full $420.00 to ' + dateLabel + ' and logged the agreement automatically.'
+            ];
+            simConfirm.innerHTML = '<strong>Simulated plan confirmation:</strong> Invoice #1042 rescheduled, $420.00 due ' + dateLabel + ', confirmation SIM-1042-PLAN. This is a scripted demo — no real payment was processed.';
+          } else {
+            outcomeTitle.textContent = 'Payment plan agreed — $420.00 scheduled';
+            items = [
+              'Sent a polite, personalised SMS reminder for Invoice #1042 — no phone call, no chasing.',
+              'Stayed friendly when the customer asked for more time and offered clear options.',
+              'Split the balance into two $210 payments (Dec 11 and Dec 25) and logged the plan automatically.'
+            ];
+            simConfirm.innerHTML = '<strong>Simulated plan confirmation:</strong> Invoice #1042 split into 2 × $210 (Dec 11 and Dec 25), confirmation SIM-1042-SPLIT. This is a scripted demo — no real payment was processed.';
+          }
+          outcomeTime.innerHTML = 'Resolved in <strong>' + secs + ' seconds</strong> — from first reminder text to a closed (or rescheduled) invoice.';
+          outcomeList.innerHTML = '';
+          items.forEach(function (text) {
+            var li = document.createElement('li');
+            li.textContent = text;
+            outcomeList.appendChild(li);
+          });
+          outcomeCard.classList.add('on');
+          scrollToEl(outcomeCard);
+        }
+
+        /* ---------- Start / reset ---------- */
+        function startDemo() {
+          introCard.classList.add('hidden');
+          phoneCard.classList.add('on');
+          timerBar.classList.add('on');
+          startTimer();
+          scrollToEl(phoneCard);
+          showTyping();
+          later(function () {
+            addAiMessage('Hi Jordan, this is the assistant for <strong>Evergreen Landscaping Co.</strong> A friendly heads-up that Invoice <strong>#1042</strong> for <strong>$420.00</strong> (due Nov 23) is now 14 days past due. You can pay in a tap, ask for more time, or ask anything about the bill — just reply here.');
+            showChoices('You are Jordan Lee — tap a reply', [
+              { label: 'Pay now', onPick: branchPayNow },
+              { label: 'I need more time', onPick: branchMoreTime },
+              { label: 'Question about the bill', onPick: branchQuestion }
+            ]);
+          }, 1400);
+        }
+
+        function resetDemo() {
+          stopTimer();
+          pendingTimeouts.forEach(function (id) { clearTimeout(id); });
+          pendingTimeouts = [];
+          startStamp = null;
+          timerValue.textContent = '0';
+          timerBar.classList.remove('on');
+          var extras = thread.querySelectorAll('.msg, .pay-card, .confirmed');
+          extras.forEach(function (el) { el.remove(); });
+          hideTyping();
+          hideChoices();
+          chipRow.innerHTML = '';
+          outcomeCard.classList.remove('on');
+          phoneCard.classList.remove('on');
+          introCard.classList.remove('hidden');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        startBtn.addEventListener('click', startDemo);
+        restartBtn.addEventListener('click', resetDemo);
+      })();
+    </script>
+  </body>
+</html>
